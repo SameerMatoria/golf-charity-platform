@@ -1,0 +1,2548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GolfGives Platform Documentation</title>
+  <style>
+    /* ================================================================
+       CSS RESET & BASE
+       ================================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --emerald:       #059669;
+      --emerald-dark:  #065f46;
+      --emerald-light: #d1fae5;
+      --emerald-50:    #ecfdf5;
+      --gold:          #d4a843;
+      --gold-light:    #fef3c7;
+      --gold-dark:     #b8922e;
+      --slate-900:     #0f172a;
+      --slate-800:     #1e293b;
+      --slate-700:     #334155;
+      --slate-600:     #475569;
+      --slate-500:     #64748b;
+      --slate-400:     #94a3b8;
+      --slate-300:     #cbd5e1;
+      --slate-200:     #e2e8f0;
+      --slate-100:     #f1f5f9;
+      --slate-50:      #f8fafc;
+      --white:         #ffffff;
+      --red-600:       #dc2626;
+      --blue-600:      #2563eb;
+      --purple-600:    #9333ea;
+      --orange-500:    #f97316;
+      --radius:        10px;
+      --shadow-sm:     0 1px 2px rgba(0,0,0,.06);
+      --shadow:        0 4px 12px rgba(0,0,0,.08);
+      --shadow-lg:     0 12px 32px rgba(0,0,0,.12);
+      --font-sans:     'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono:     'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', monospace;
+    }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--slate-800);
+      background: var(--slate-50);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================================================================
+       PRINT STYLES
+       ================================================================ */
+    @media print {
+      body { background: #fff; font-size: 11pt; }
+      .toc-sidebar { display: none !important; }
+      .main-content { margin-left: 0 !important; max-width: 100% !important; }
+      section { break-inside: avoid; }
+      .hero { padding: 40px 20px !important; }
+      .hero h1 { font-size: 28pt !important; }
+      .flow-diagram { overflow: visible !important; }
+    }
+
+    /* ================================================================
+       LAYOUT
+       ================================================================ */
+    .page-wrapper {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ---- Sidebar / Table of Contents ---- */
+    .toc-sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: 280px;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--slate-900);
+      color: var(--slate-300);
+      padding: 24px 0;
+      z-index: 100;
+      border-right: 3px solid var(--gold);
+    }
+
+    .toc-sidebar::-webkit-scrollbar { width: 4px; }
+    .toc-sidebar::-webkit-scrollbar-track { background: transparent; }
+    .toc-sidebar::-webkit-scrollbar-thumb { background: var(--slate-700); border-radius: 2px; }
+
+    .toc-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px 20px;
+      border-bottom: 1px solid var(--slate-700);
+      margin-bottom: 16px;
+    }
+
+    .toc-brand-icon {
+      width: 38px; height: 38px;
+      background: var(--emerald);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .toc-brand-text {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--white);
+      letter-spacing: -0.02em;
+    }
+
+    .toc-brand-text span { color: var(--gold); }
+
+    .toc-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--slate-500);
+      padding: 12px 20px 6px;
+      font-weight: 600;
+    }
+
+    .toc-sidebar nav a {
+      display: block;
+      padding: 7px 20px 7px 24px;
+      color: var(--slate-400);
+      text-decoration: none;
+      font-size: 0.85rem;
+      border-left: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .toc-sidebar nav a:hover,
+    .toc-sidebar nav a:focus {
+      color: var(--white);
+      background: rgba(255,255,255,.04);
+      border-left-color: var(--gold);
+    }
+
+    .toc-sidebar nav a.sub {
+      padding-left: 40px;
+      font-size: 0.8rem;
+      color: var(--slate-500);
+    }
+
+    .toc-sidebar nav a.sub:hover { color: var(--slate-300); }
+
+    /* ---- Main Content ---- */
+    .main-content {
+      margin-left: 280px;
+      flex: 1;
+      min-width: 0;
+      max-width: 1000px;
+      padding: 0 40px 80px;
+    }
+
+    /* ================================================================
+       HERO
+       ================================================================ */
+    .hero {
+      background: linear-gradient(135deg, var(--emerald-dark) 0%, var(--emerald) 50%, #10b981 100%);
+      color: white;
+      margin: 0 -40px;
+      padding: 72px 56px 56px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 300px; height: 300px;
+      background: rgba(212, 168, 67, 0.12);
+      border-radius: 50%;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -100px; left: -40px;
+      width: 250px; height: 250px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 50%;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,.15);
+      backdrop-filter: blur(4px);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 18px;
+      border: 1px solid rgba(255,255,255,.2);
+    }
+
+    .hero h1 {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .hero h1 span { color: var(--gold); }
+
+    .hero p {
+      font-size: 1.08rem;
+      opacity: 0.9;
+      max-width: 640px;
+      line-height: 1.6;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 28px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+
+    .hero-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      opacity: 0.85;
+      font-weight: 500;
+    }
+
+    .hero-meta-item .icon {
+      width: 28px; height: 28px;
+      background: rgba(255,255,255,.15);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+
+    /* ================================================================
+       SECTIONS
+       ================================================================ */
+    section {
+      padding-top: 56px;
+    }
+
+    section > h2 {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--slate-900);
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    section > h2 .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px; height: 36px;
+      background: var(--emerald);
+      color: white;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    section > .section-lead {
+      color: var(--slate-600);
+      font-size: 0.95rem;
+      margin-bottom: 32px;
+      max-width: 700px;
+    }
+
+    h3 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--slate-800);
+      margin: 28px 0 12px;
+    }
+
+    h4 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--emerald-dark);
+      margin: 20px 0 8px;
+    }
+
+    p { margin-bottom: 12px; }
+
+    /* ================================================================
+       CARDS
+       ================================================================ */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title .badge {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .badge-green   { background: var(--emerald-light); color: var(--emerald-dark); }
+    .badge-gold    { background: var(--gold-light); color: var(--gold-dark); }
+    .badge-red     { background: #fee2e2; color: #991b1b; }
+    .badge-blue    { background: #dbeafe; color: #1e40af; }
+    .badge-purple  { background: #f3e8ff; color: #6b21a8; }
+
+    /* ================================================================
+       TECH STACK GRID
+       ================================================================ */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin: 20px 0 28px;
+    }
+
+    .tech-item {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      text-align: center;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tech-item:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .tech-icon {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .tech-name {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--slate-800);
+    }
+
+    .tech-role {
+      font-size: 0.75rem;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    /* ================================================================
+       ARCHITECTURE DIAGRAM
+       ================================================================ */
+    .arch-diagram {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 32px;
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+      margin: 20px 0;
+    }
+
+    .arch-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .arch-arrow-row {
+      display: flex;
+      justify-content: center;
+      padding: 6px 0;
+      font-size: 1.4rem;
+      color: var(--slate-400);
+      font-weight: 300;
+    }
+
+    .arch-box {
+      padding: 14px 22px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-align: center;
+      min-width: 140px;
+      position: relative;
+      border: 2px solid;
+    }
+
+    .arch-box.frontend  { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
+    .arch-box.api       { background: var(--emerald-light); border-color: #6ee7b7; color: var(--emerald-dark); }
+    .arch-box.middleware { background: var(--gold-light); border-color: var(--gold); color: var(--gold-dark); }
+    .arch-box.backend   { background: #f3e8ff; border-color: #c084fc; color: #6b21a8; }
+    .arch-box.external  { background: #fce7f3; border-color: #f9a8d4; color: #9d174d; }
+    .arch-box.db        { background: #fef3c7; border-color: #fbbf24; color: #92400e; }
+
+    .arch-box small {
+      display: block;
+      font-weight: 400;
+      font-size: 0.72rem;
+      opacity: 0.8;
+      margin-top: 2px;
+    }
+
+    .arch-connector {
+      color: var(--slate-400);
+      font-size: 1.2rem;
+      font-weight: 300;
+    }
+
+    /* ================================================================
+       ROLE CARDS
+       ================================================================ */
+    .role-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .role-header {
+      padding: 16px 20px;
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .role-header.visitor  { background: var(--slate-100); color: var(--slate-700); border-bottom: 2px solid var(--slate-300); }
+    .role-header.user     { background: var(--emerald-50); color: var(--emerald-dark); border-bottom: 2px solid var(--emerald); }
+    .role-header.admin    { background: var(--gold-light); color: var(--gold-dark); border-bottom: 2px solid var(--gold); }
+
+    .role-body {
+      padding: 16px 20px;
+    }
+
+    .role-body ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .role-body li {
+      padding: 6px 0;
+      font-size: 0.88rem;
+      color: var(--slate-700);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .role-body li::before {
+      content: '\2713';
+      color: var(--emerald);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ================================================================
+       FLOW DIAGRAMS
+       ================================================================ */
+    .flow-diagram {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+      margin: 16px 0 28px;
+    }
+
+    .flow-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--slate-800);
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .flow-title .flow-letter {
+      width: 26px; height: 26px;
+      background: var(--emerald);
+      color: white;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .flow-steps {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .flow-step {
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: center;
+      min-width: 100px;
+      max-width: 180px;
+      line-height: 1.35;
+      border: 2px solid;
+    }
+
+    .flow-step.user       { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
+    .flow-step.page       { background: var(--emerald-light); border-color: #6ee7b7; color: var(--emerald-dark); }
+    .flow-step.api        { background: var(--gold-light); border-color: var(--gold); color: var(--gold-dark); }
+    .flow-step.db         { background: #f3e8ff; border-color: #c084fc; color: #6b21a8; }
+    .flow-step.validation { background: #fef3c7; border-color: #fbbf24; color: #92400e; }
+    .flow-step.stripe     { background: #fce7f3; border-color: #f9a8d4; color: #9d174d; }
+    .flow-step.result     { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .flow-step.error      { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+
+    .flow-arrow {
+      font-size: 1.2rem;
+      color: var(--slate-400);
+      padding: 0 4px;
+      flex-shrink: 0;
+      font-weight: 300;
+    }
+
+    .flow-vertical {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .flow-vertical .flow-arrow {
+      transform: rotate(90deg);
+      padding: 2px 0;
+    }
+
+    .flow-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .flow-down-arrow {
+      text-align: center;
+      font-size: 1.3rem;
+      color: var(--slate-400);
+      padding: 4px 0;
+      font-weight: 300;
+    }
+
+    /* ================================================================
+       DATABASE SCHEMA
+       ================================================================ */
+    .schema-table-wrap {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .schema-table-header {
+      background: var(--slate-900);
+      color: var(--white);
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .schema-table-header .tbl-icon {
+      color: var(--gold);
+    }
+
+    .schema-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .schema-table th {
+      background: var(--slate-100);
+      text-align: left;
+      padding: 8px 16px;
+      font-weight: 600;
+      color: var(--slate-600);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .schema-table td {
+      padding: 7px 16px;
+      border-bottom: 1px solid var(--slate-100);
+      color: var(--slate-700);
+      vertical-align: top;
+    }
+
+    .schema-table tr:last-child td { border-bottom: none; }
+
+    .schema-table .col-name {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--emerald-dark);
+      font-size: 0.82rem;
+    }
+
+    .schema-table .col-type {
+      font-family: var(--font-mono);
+      color: var(--purple-600);
+      font-size: 0.78rem;
+    }
+
+    .schema-table .col-constraint {
+      font-size: 0.75rem;
+      color: var(--slate-500);
+    }
+
+    .pk-badge {
+      display: inline-block;
+      background: var(--gold-light);
+      color: var(--gold-dark);
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 3px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    .fk-badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 3px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    /* ================================================================
+       ER DIAGRAM (CSS)
+       ================================================================ */
+    .er-diagram {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 32px;
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+      margin: 20px 0;
+    }
+
+    .er-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      min-width: 720px;
+    }
+
+    .er-entity {
+      background: var(--slate-50);
+      border: 2px solid var(--slate-300);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    .er-entity-name {
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--emerald-dark);
+      margin-bottom: 4px;
+    }
+
+    .er-entity-note {
+      font-size: 0.7rem;
+      color: var(--slate-500);
+    }
+
+    .er-relations {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .er-rel {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--slate-600);
+      padding: 6px 12px;
+      background: var(--slate-50);
+      border-radius: 6px;
+      border: 1px solid var(--slate-200);
+    }
+
+    .er-rel-arrow {
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    .er-rel code {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--emerald-dark);
+      background: var(--emerald-light);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    .er-rel .rel-type {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--slate-400);
+    }
+
+    /* ================================================================
+       API ENDPOINT DOCS
+       ================================================================ */
+    .api-endpoint {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .api-header {
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--slate-200);
+      flex-wrap: wrap;
+    }
+
+    .method-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      letter-spacing: 0.04em;
+    }
+
+    .method-get    { background: #dbeafe; color: #1e40af; }
+    .method-post   { background: var(--emerald-light); color: var(--emerald-dark); }
+    .method-put    { background: var(--gold-light); color: var(--gold-dark); }
+    .method-delete { background: #fee2e2; color: #991b1b; }
+
+    .api-path {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--slate-800);
+    }
+
+    .api-auth-badge {
+      margin-left: auto;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .api-body {
+      padding: 16px 20px;
+    }
+
+    .api-body p {
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    .api-body h5 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--slate-500);
+      font-weight: 700;
+      margin: 14px 0 6px;
+    }
+
+    /* ================================================================
+       CODE BLOCKS
+       ================================================================ */
+    pre, code {
+      font-family: var(--font-mono);
+    }
+
+    code {
+      background: var(--slate-100);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.82em;
+      color: var(--emerald-dark);
+    }
+
+    pre {
+      background: var(--slate-900);
+      color: #e2e8f0;
+      padding: 18px 20px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      margin: 8px 0 16px;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    /* ================================================================
+       ROUTE TREE
+       ================================================================ */
+    .route-tree {
+      background: var(--slate-900);
+      color: #e2e8f0;
+      padding: 24px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.8;
+      overflow-x: auto;
+      margin: 16px 0 24px;
+    }
+
+    .route-tree .rt-folder { color: var(--gold); font-weight: 700; }
+    .route-tree .rt-page   { color: #86efac; }
+    .route-tree .rt-api    { color: #93c5fd; }
+    .route-tree .rt-param  { color: #f9a8d4; }
+    .route-tree .rt-desc   { color: var(--slate-500); font-style: italic; }
+
+    /* ================================================================
+       SECURITY LIST
+       ================================================================ */
+    .security-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 16px 0 24px;
+    }
+
+    .security-item {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-left: 4px solid var(--emerald);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 14px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .security-item .sec-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--slate-800);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .security-item .sec-desc {
+      font-size: 0.8rem;
+      color: var(--slate-600);
+      line-height: 1.5;
+    }
+
+    /* ================================================================
+       BUSINESS RULES
+       ================================================================ */
+    .rules-list {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0;
+    }
+
+    .rules-list li {
+      padding: 10px 16px;
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .rules-list li .rule-icon {
+      flex-shrink: 0;
+      width: 24px; height: 24px;
+      background: var(--emerald-light);
+      color: var(--emerald);
+      border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    /* ================================================================
+       SETUP STEPS
+       ================================================================ */
+    .setup-steps {
+      counter-reset: step;
+      list-style: none;
+      padding: 0;
+      margin: 20px 0;
+    }
+
+    .setup-steps li {
+      counter-increment: step;
+      padding: 16px 20px 16px 60px;
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .setup-steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 18px; top: 14px;
+      width: 30px; height: 30px;
+      background: var(--emerald);
+      color: white;
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .setup-steps li strong {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--slate-800);
+      margin-bottom: 3px;
+    }
+
+    .setup-steps li span {
+      font-size: 0.82rem;
+      color: var(--slate-600);
+    }
+
+    /* ================================================================
+       PRIZE BREAKDOWN TABLE
+       ================================================================ */
+    .prize-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 20px;
+      background: var(--white);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--slate-200);
+    }
+
+    .prize-table th {
+      background: var(--slate-900);
+      color: var(--white);
+      padding: 10px 16px;
+      text-align: left;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .prize-table td {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--slate-100);
+      font-size: 0.85rem;
+    }
+
+    .prize-table tr:last-child td { border-bottom: none; }
+
+    .prize-table .tier-5 { color: var(--gold-dark); font-weight: 700; }
+    .prize-table .tier-4 { color: var(--emerald-dark); font-weight: 700; }
+    .prize-table .tier-3 { color: var(--blue-600); font-weight: 700; }
+
+    /* ================================================================
+       FOOTER
+       ================================================================ */
+    .doc-footer {
+      margin-top: 60px;
+      padding: 28px 0;
+      border-top: 2px solid var(--slate-200);
+      text-align: center;
+      color: var(--slate-500);
+      font-size: 0.8rem;
+    }
+
+    .doc-footer strong { color: var(--slate-700); }
+
+    /* ================================================================
+       RESPONSIVE
+       ================================================================ */
+    @media (max-width: 900px) {
+      .toc-sidebar { display: none; }
+      .main-content { margin-left: 0; padding: 0 20px 60px; }
+      .hero { margin: 0 -20px; padding: 48px 28px 40px; }
+      .hero h1 { font-size: 1.9rem; }
+      .arch-row { flex-direction: column; }
+      .er-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .tech-grid { grid-template-columns: repeat(2, 1fr); }
+      .card-grid { grid-template-columns: 1fr; }
+      .security-grid { grid-template-columns: 1fr; }
+      .hero-meta { flex-direction: column; gap: 12px; }
+      .er-grid { grid-template-columns: 1fr; min-width: auto; }
+    }
+
+    /* ================================================================
+       UTILITY
+       ================================================================ */
+    .mt-0 { margin-top: 0; }
+    .mb-0 { margin-bottom: 0; }
+    .mb-4 { margin-bottom: 4px; }
+    .mb-8 { margin-bottom: 8px; }
+    .mb-16 { margin-bottom: 16px; }
+    .mb-24 { margin-bottom: 24px; }
+    .text-sm { font-size: 0.85rem; }
+    .text-xs { font-size: 0.78rem; }
+    .text-muted { color: var(--slate-500); }
+    .text-mono { font-family: var(--font-mono); }
+    .font-bold { font-weight: 700; }
+    .divider { border: none; border-top: 1px solid var(--slate-200); margin: 24px 0; }
+
+    /* Env var table */
+    .env-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: 0.82rem;
+    }
+
+    .env-table th {
+      background: var(--slate-100);
+      padding: 8px 14px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--slate-600);
+    }
+
+    .env-table td {
+      padding: 7px 14px;
+      border-bottom: 1px solid var(--slate-100);
+    }
+
+    .env-table .var-name {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--emerald-dark);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ================================================================
+     SIDEBAR / TABLE OF CONTENTS
+     ================================================================ -->
+<aside class="toc-sidebar">
+  <div class="toc-brand">
+    <div class="toc-brand-icon">&#9971;</div>
+    <div class="toc-brand-text">Golf<span>Gives</span></div>
+  </div>
+
+  <div class="toc-label">Documentation</div>
+  <nav>
+    <a href="#overview">1. Project Overview</a>
+    <a href="#tech-stack" class="sub">Tech Stack</a>
+    <a href="#architecture">2. Architecture</a>
+    <a href="#roles">3. User Roles &amp; Permissions</a>
+    <a href="#data-flows">4. Data Flow Diagrams</a>
+    <a href="#flow-registration" class="sub">a) Registration</a>
+    <a href="#flow-scores" class="sub">b) Score Entry</a>
+    <a href="#flow-draw" class="sub">c) Monthly Draw</a>
+    <a href="#flow-prize" class="sub">d) Prize Pool</a>
+    <a href="#flow-verification" class="sub">e) Winner Verification</a>
+    <a href="#flow-subscription" class="sub">f) Subscription</a>
+    <a href="#database">5. Database Schema</a>
+    <a href="#er-relationships" class="sub">Relationships</a>
+    <a href="#api">6. API Routes</a>
+    <a href="#security">7. Security Measures</a>
+    <a href="#routes">8. Page Map / Routes</a>
+    <a href="#business-rules">9. Business Rules</a>
+    <a href="#setup">10. Setup &amp; Deployment</a>
+  </nav>
+</aside>
+
+<!-- ================================================================
+     MAIN CONTENT
+     ================================================================ -->
+<div class="main-content">
+
+  <!-- HERO -->
+  <header class="hero" id="top">
+    <div class="hero-badge">&#128218; Project Documentation v1.0</div>
+    <h1>Golf<span>Gives</span> Platform</h1>
+    <p>
+      A subscription-based golf charity platform that combines monthly Stableford score tracking,
+      prize draws powered by cryptographically secure randomness, and charitable giving --
+      all in one beautiful, modern web application.
+    </p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <div class="icon">&#9881;</div>
+        Next.js 14 App Router
+      </div>
+      <div class="hero-meta-item">
+        <div class="icon">&#128272;</div>
+        Supabase Auth + PostgreSQL
+      </div>
+      <div class="hero-meta-item">
+        <div class="icon">&#128179;</div>
+        Stripe Subscriptions
+      </div>
+      <div class="hero-meta-item">
+        <div class="icon">&#127912;</div>
+        Tailwind CSS + Framer Motion
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       1. PROJECT OVERVIEW
+       ============================================================ -->
+  <section id="overview">
+    <h2>
+      <span class="section-num">1</span>
+      Project Overview
+    </h2>
+    <p class="section-lead">
+      GolfGives is a full-stack web platform where golfers subscribe monthly, enter their
+      Stableford scores, participate in monthly prize draws, and contribute to charities of their choice.
+    </p>
+
+    <div class="card">
+      <h3 class="mt-0">What the Platform Does</h3>
+      <p>
+        GolfGives brings together three core pillars into a single subscription service:
+      </p>
+      <div class="card-grid" style="margin-top:16px">
+        <div style="padding:16px; background:var(--emerald-50); border-radius:8px; border:1px solid #a7f3d0;">
+          <div style="font-size:1.4rem; margin-bottom:6px;">&#9971;</div>
+          <strong style="font-size:0.9rem;">Golf Score Tracking</strong>
+          <p class="text-sm text-muted mb-0" style="margin-top:4px;">
+            Members enter Stableford scores (1-45 range). The platform keeps their latest 5 scores
+            as "draw numbers" for monthly prize draws.
+          </p>
+        </div>
+        <div style="padding:16px; background:var(--gold-light); border-radius:8px; border:1px solid #fbbf24;">
+          <div style="font-size:1.4rem; margin-bottom:6px;">&#127942;</div>
+          <strong style="font-size:0.9rem;">Monthly Prize Draws</strong>
+          <p class="text-sm text-muted mb-0" style="margin-top:4px;">
+            Each month, 5 winning numbers are drawn using crypto-secure randomness. Members matching
+            3, 4, or 5 numbers win tiered prizes from the prize pool.
+          </p>
+        </div>
+        <div style="padding:16px; background:#fce7f3; border-radius:8px; border:1px solid #f9a8d4;">
+          <div style="font-size:1.4rem; margin-bottom:6px;">&#128155;</div>
+          <strong style="font-size:0.9rem;">Charity Contributions</strong>
+          <p class="text-sm text-muted mb-0" style="margin-top:4px;">
+            A percentage of every subscription (minimum 10%) goes to the member's chosen charity.
+            Browse and support verified charitable organisations.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <h3 id="tech-stack">Tech Stack</h3>
+    <div class="tech-grid">
+      <div class="tech-item">
+        <span class="tech-icon">&#9650;</span>
+        <div class="tech-name">Next.js 14</div>
+        <div class="tech-role">App Router, RSC, API Routes</div>
+      </div>
+      <div class="tech-item">
+        <span class="tech-icon">&#9889;</span>
+        <div class="tech-name">Supabase</div>
+        <div class="tech-role">Auth, PostgreSQL, RLS</div>
+      </div>
+      <div class="tech-item">
+        <span class="tech-icon">&#128179;</span>
+        <div class="tech-name">Stripe</div>
+        <div class="tech-role">Subscriptions, Webhooks</div>
+      </div>
+      <div class="tech-item">
+        <span class="tech-icon">&#127912;</span>
+        <div class="tech-name">Tailwind CSS</div>
+        <div class="tech-role">Utility-first Styling</div>
+      </div>
+      <div class="tech-item">
+        <span class="tech-icon">&#127916;</span>
+        <div class="tech-name">Framer Motion</div>
+        <div class="tech-role">Animations &amp; Transitions</div>
+      </div>
+      <div class="tech-item">
+        <span class="tech-icon">&#128220;</span>
+        <div class="tech-name">TypeScript</div>
+        <div class="tech-role">End-to-end Type Safety</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       2. ARCHITECTURE DIAGRAM
+       ============================================================ -->
+  <section id="architecture">
+    <h2>
+      <span class="section-num">2</span>
+      Architecture
+    </h2>
+    <p class="section-lead">
+      The platform follows a layered architecture with clear separation between the
+      presentation layer, API layer, middleware, and external services.
+    </p>
+
+    <div class="arch-diagram">
+      <!-- Layer 1: Client -->
+      <div class="arch-row">
+        <div class="arch-box frontend">
+          &#128187; Browser Client
+          <small>React (Client Components)</small>
+        </div>
+      </div>
+
+      <div class="arch-arrow-row">&#8595;</div>
+
+      <!-- Layer 2: Next.js Frontend -->
+      <div class="arch-row">
+        <div class="arch-box frontend">
+          &#9650; Next.js App Router
+          <small>Server Components + Pages</small>
+        </div>
+      </div>
+
+      <div class="arch-arrow-row">&#8595;</div>
+
+      <!-- Layer 3: Middleware -->
+      <div class="arch-row">
+        <div class="arch-box middleware">
+          &#128272; Middleware Layer
+          <small>Auth Session Refresh + Route Guards</small>
+        </div>
+      </div>
+
+      <div class="arch-arrow-row">&#8595;</div>
+
+      <!-- Layer 4: API Routes -->
+      <div class="arch-row">
+        <div class="arch-box api">
+          &#128268; API Routes (Route Handlers)
+          <small>/api/scores, /api/draws, /api/stripe, etc.</small>
+        </div>
+      </div>
+
+      <div class="arch-arrow-row">&#8595;</div>
+
+      <!-- Layer 5: Services -->
+      <div class="arch-row">
+        <div class="arch-box backend" style="min-width:170px;">
+          &#9889; Supabase
+          <small>Auth + PostgreSQL + RLS</small>
+        </div>
+        <span class="arch-connector">&nbsp;&nbsp;&nbsp;</span>
+        <div class="arch-box external" style="min-width:170px;">
+          &#128179; Stripe
+          <small>Checkout + Webhooks</small>
+        </div>
+        <span class="arch-connector">&nbsp;&nbsp;&nbsp;</span>
+        <div class="arch-box db" style="min-width:170px;">
+          &#128271; Node.js crypto
+          <small>Draw Number Generation</small>
+        </div>
+      </div>
+    </div>
+
+    <h3>Component Rendering Strategy</h3>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">
+          Server Components
+          <span class="badge badge-green">Default</span>
+        </div>
+        <ul style="list-style:none; padding:0; font-size:0.85rem; color:var(--slate-600);">
+          <li style="padding:3px 0;">&#8226; Layout components (<code>layout.tsx</code>)</li>
+          <li style="padding:3px 0;">&#8226; Page components (data fetching)</li>
+          <li style="padding:3px 0;">&#8226; Admin layout with role guard</li>
+          <li style="padding:3px 0;">&#8226; Auth callback handler</li>
+          <li style="padding:3px 0;">&#8226; API Route handlers</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          Client Components
+          <span class="badge badge-blue">&quot;use client&quot;</span>
+        </div>
+        <ul style="list-style:none; padding:0; font-size:0.85rem; color:var(--slate-600);">
+          <li style="padding:3px 0;">&#8226; Score entry forms (interactive)</li>
+          <li style="padding:3px 0;">&#8226; Dashboard charts &amp; stats</li>
+          <li style="padding:3px 0;">&#8226; Draw animation components</li>
+          <li style="padding:3px 0;">&#8226; Navigation with active states</li>
+          <li style="padding:3px 0;">&#8226; Framer Motion animated sections</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       3. USER ROLES & PERMISSIONS
+       ============================================================ -->
+  <section id="roles">
+    <h2>
+      <span class="section-num">3</span>
+      User Roles &amp; Permissions
+    </h2>
+    <p class="section-lead">
+      Three distinct user roles govern access throughout the platform, enforced at both the
+      UI level and the database level via Row Level Security policies.
+    </p>
+
+    <div class="role-card">
+      <div class="role-header visitor">
+        &#128065; Public Visitor
+        <span class="badge badge-blue" style="margin-left:auto;">No Auth Required</span>
+      </div>
+      <div class="role-body">
+        <ul>
+          <li>View the landing page with feature overview and pricing</li>
+          <li>Browse all charities with search and category filters</li>
+          <li>View individual charity detail pages</li>
+          <li>Access signup and login pages</li>
+          <li>View published draw results (public read via RLS)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="role-card">
+      <div class="role-header user">
+        &#9971; Registered Subscriber
+        <span class="badge badge-green" style="margin-left:auto;">role = &lsquo;user&rsquo;</span>
+      </div>
+      <div class="role-body">
+        <ul>
+          <li>Enter Stableford scores (1-45 range, maximum 5 rolling scores)</li>
+          <li>View personal score history and draw entries</li>
+          <li>Participate in monthly prize draws automatically</li>
+          <li>Pick a charity to support and set contribution percentage (10-100%)</li>
+          <li>View draw results and match counts for own entries</li>
+          <li>Upload proof of winning for verification</li>
+          <li>Manage subscription plan (monthly/yearly) and account settings</li>
+          <li>View personal charity contribution history</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="role-card">
+      <div class="role-header admin">
+        &#128737; Admin
+        <span class="badge badge-gold" style="margin-left:auto;">role = &lsquo;admin&rsquo;</span>
+      </div>
+      <div class="role-body">
+        <ul>
+          <li>View and manage all user profiles and subscription statuses</li>
+          <li>Create, simulate, and publish monthly draws</li>
+          <li>Choose draw type (Random or Algorithmic)</li>
+          <li>Preview draw simulation results before publishing</li>
+          <li>Manage charities (create, edit, feature/unfeature)</li>
+          <li>Review and approve/reject winner verification submissions</li>
+          <li>Mark winners as paid after prize distribution</li>
+          <li>View platform analytics (subscriber counts, revenue, charity totals)</li>
+          <li>Access all data across the platform (RLS admin policies)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       4. DATA FLOW DIAGRAMS
+       ============================================================ -->
+  <section id="data-flows">
+    <h2>
+      <span class="section-num">4</span>
+      Data Flow Diagrams
+    </h2>
+    <p class="section-lead">
+      Key user journeys and system processes visualised as step-by-step flows,
+      showing how data moves between the frontend, API layer, database, and external services.
+    </p>
+
+    <!-- Flow A: Registration -->
+    <div class="flow-diagram" id="flow-registration">
+      <div class="flow-title">
+        <span class="flow-letter">a</span>
+        User Registration Flow
+      </div>
+      <div class="flow-steps">
+        <div class="flow-step user">&#128100; User</div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-step page">/auth/signup<br><small>Signup Form</small></div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-step api">Supabase Auth<br><small>auth.signUp()</small></div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-step db">DB Trigger<br><small>handle_new_user()</small></div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-step db">Create Profile<br><small>INSERT profiles</small></div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-step result">&#10003; Redirect to<br>/dashboard</div>
+      </div>
+    </div>
+
+    <!-- Flow B: Score Entry -->
+    <div class="flow-diagram" id="flow-scores">
+      <div class="flow-title">
+        <span class="flow-letter">b</span>
+        Score Entry Flow
+      </div>
+      <div class="flow-steps">
+        <div class="flow-step user">&#128100; User<br><small>Enters Score</small></div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-step api">POST<br>/api/scores</div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-step validation">Validate<br><small>1-45, integer,<br>not future date</small></div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-step validation">Lock Check<br><small>Draw published<br>this month?</small></div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-step db">INSERT<br><small>golf_scores</small></div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-step db">Prune<br><small>Keep latest 5</small></div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-step result">&#10003; 201<br>Created</div>
+      </div>
+    </div>
+
+    <!-- Flow C: Monthly Draw -->
+    <div class="flow-diagram" id="flow-draw">
+      <div class="flow-title">
+        <span class="flow-letter">c</span>
+        Monthly Draw Flow
+      </div>
+      <div class="flow-vertical">
+        <div class="flow-row">
+          <div class="flow-step user">&#128737; Admin<br><small>Creates Draw</small></div>
+          <span class="flow-arrow">&#8594;</span>
+          <div class="flow-step api">POST /api/draws<br><small>month, year, type</small></div>
+          <span class="flow-arrow">&#8594;</span>
+          <div class="flow-step db">INSERT draws<br><small>status: pending</small></div>
+        </div>
+        <div class="flow-down-arrow">&#8595;</div>
+        <div class="flow-row">
+          <div class="flow-step user">&#128737; Admin<br><small>Executes Draw</small></div>
+          <span class="flow-arrow">&#8594;</span>
+          <div class="flow-step api">POST<br>/api/draws/execute</div>
+          <span class="flow-arrow">&#8594;</span>
+          <div class="flow-step validation">Generate 5 Numbers<br><small>crypto.randomInt</small></div>
+          <span class="flow-arrow">&#8594;</span>
+          <div class="flow-step db">Match Scores<br><small>All subscribers</small></div>
+        </div>
+        <div class="flow-down-arrow">&#8595;</div>
+        <div class="flow-row">
+          <div class="flow-step db">INSERT<br><small>draw_entries</small></div>
+          <span class="flow-arrow">&#8594;</span>
+          <div class="flow-step db">INSERT winners<br><small>3/4/5 matches</small></div>
+          <span class="flow-arrow">&#8594;</span>
+          <div class="flow-step validation">Jackpot Check<br><small>No 5-match?<br>Rolls over</small></div>
+          <span class="flow-arrow">&#8594;</span>
+          <div class="flow-step result">&#10003; Published<br><small>Scores locked</small></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flow D: Prize Pool -->
+    <div class="flow-diagram" id="flow-prize">
+      <div class="flow-title">
+        <span class="flow-letter">d</span>
+        Prize Pool Distribution Flow
+      </div>
+      <div class="flow-steps" style="margin-bottom:16px;">
+        <div class="flow-step stripe">Subscriptions<br><small>&pound;9.99/mo each</small></div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-step validation">50% to<br>Prize Pool</div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-step result">Pool Split</div>
+      </div>
+      <table class="prize-table">
+        <thead>
+          <tr>
+            <th>Tier</th>
+            <th>Match Count</th>
+            <th>Pool Allocation</th>
+            <th>Rollover Rule</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="tier-5">&#127942; Jackpot</td>
+            <td>5 of 5 numbers</td>
+            <td><strong>40%</strong> of prize pool + rollover</td>
+            <td>If no winner, entire 5-match pool rolls to next month</td>
+          </tr>
+          <tr>
+            <td class="tier-4">&#127941; Tier 2</td>
+            <td>4 of 5 numbers</td>
+            <td><strong>35%</strong> of prize pool</td>
+            <td>Split equally among all 4-match winners</td>
+          </tr>
+          <tr>
+            <td class="tier-3">&#127944; Tier 3</td>
+            <td>3 of 5 numbers</td>
+            <td><strong>25%</strong> of prize pool</td>
+            <td>Split equally among all 3-match winners</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Flow E: Winner Verification -->
+    <div class="flow-diagram" id="flow-verification">
+      <div class="flow-title">
+        <span class="flow-letter">e</span>
+        Winner Verification Flow
+      </div>
+      <div class="flow-steps">
+        <div class="flow-step result">Draw Published<br><small>Winners identified</small></div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-step user">Winner Notified<br><small>status: pending</small></div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-step api">POST /api/<br>winners/verify<br><small>Upload proof URL</small></div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-step validation">URL Validation<br><small>HTTP/HTTPS only</small></div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-step db">status:<br>submitted</div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-step user">&#128737; Admin<br><small>Reviews proof</small></div>
+        <span class="flow-arrow">&#8594;</span>
+        <div class="flow-step result">&#10003; Approved<br>&amp; Paid</div>
+      </div>
+    </div>
+
+    <!-- Flow F: Subscription -->
+    <div class="flow-diagram" id="flow-subscription">
+      <div class="flow-title">
+        <span class="flow-letter">f</span>
+        Subscription Flow
+      </div>
+      <div class="flow-vertical">
+        <div class="flow-row">
+          <div class="flow-step user">&#128100; User<br><small>Clicks Subscribe</small></div>
+          <span class="flow-arrow">&#8594;</span>
+          <div class="flow-step api">POST<br>/api/stripe/checkout<br><small>plan: monthly|yearly</small></div>
+          <span class="flow-arrow">&#8594;</span>
+          <div class="flow-step stripe">Stripe Customer<br><small>Get or Create</small></div>
+          <span class="flow-arrow">&#8594;</span>
+          <div class="flow-step stripe">Stripe Checkout<br><small>Session created</small></div>
+        </div>
+        <div class="flow-down-arrow">&#8595;</div>
+        <div class="flow-row">
+          <div class="flow-step user">&#128100; User pays<br><small>on Stripe</small></div>
+          <span class="flow-arrow">&#8594;</span>
+          <div class="flow-step stripe">Webhook fires<br><small>checkout.session<br>.completed</small></div>
+          <span class="flow-arrow">&#8594;</span>
+          <div class="flow-step api">POST /api/<br>stripe/webhook<br><small>Signature verified</small></div>
+          <span class="flow-arrow">&#8594;</span>
+          <div class="flow-step db">UPDATE profiles<br><small>subscription_status<br>= &lsquo;active&rsquo;</small></div>
+          <span class="flow-arrow">&#8594;</span>
+          <div class="flow-step result">&#10003; Subscribed</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       5. DATABASE SCHEMA
+       ============================================================ -->
+  <section id="database">
+    <h2>
+      <span class="section-num">5</span>
+      Database Schema
+    </h2>
+    <p class="section-lead">
+      Eight interconnected tables built on Supabase PostgreSQL with UUID primary keys,
+      Row Level Security on every table, and a database trigger for automatic profile creation.
+    </p>
+
+    <!-- profiles -->
+    <div class="schema-table-wrap">
+      <div class="schema-table-header">
+        <span class="tbl-icon">&#9632;</span> profiles
+        <span style="margin-left:auto; font-size:0.72rem; font-weight:400; opacity:0.7;">linked to auth.users</span>
+      </div>
+      <table class="schema-table">
+        <thead>
+          <tr><th>Column</th><th>Type</th><th>Constraints / Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="col-name">id <span class="pk-badge">PK</span> <span class="fk-badge">FK</span></td><td class="col-type">uuid</td><td class="col-constraint">References auth.users ON DELETE CASCADE</td></tr>
+          <tr><td class="col-name">email</td><td class="col-type">text</td><td class="col-constraint">NOT NULL</td></tr>
+          <tr><td class="col-name">full_name</td><td class="col-type">text</td><td class="col-constraint">NOT NULL, default ''</td></tr>
+          <tr><td class="col-name">avatar_url</td><td class="col-type">text</td><td class="col-constraint">nullable</td></tr>
+          <tr><td class="col-name">role</td><td class="col-type">text</td><td class="col-constraint">CHECK ('user', 'admin'), default 'user'</td></tr>
+          <tr><td class="col-name">subscription_status</td><td class="col-type">text</td><td class="col-constraint">CHECK ('active','inactive','cancelled','past_due'), default 'inactive'</td></tr>
+          <tr><td class="col-name">subscription_plan</td><td class="col-type">text</td><td class="col-constraint">CHECK ('monthly', 'yearly'), nullable</td></tr>
+          <tr><td class="col-name">subscription_end_date</td><td class="col-type">timestamptz</td><td class="col-constraint">nullable</td></tr>
+          <tr><td class="col-name">stripe_customer_id</td><td class="col-type">text</td><td class="col-constraint">nullable</td></tr>
+          <tr><td class="col-name">stripe_subscription_id</td><td class="col-type">text</td><td class="col-constraint">nullable</td></tr>
+          <tr><td class="col-name">selected_charity_id <span class="fk-badge">FK</span></td><td class="col-type">uuid</td><td class="col-constraint">References charities ON DELETE SET NULL</td></tr>
+          <tr><td class="col-name">charity_percentage</td><td class="col-type">integer</td><td class="col-constraint">CHECK (10-100), default 10</td></tr>
+          <tr><td class="col-name">created_at</td><td class="col-type">timestamptz</td><td class="col-constraint">default now()</td></tr>
+          <tr><td class="col-name">updated_at</td><td class="col-type">timestamptz</td><td class="col-constraint">default now()</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- golf_scores -->
+    <div class="schema-table-wrap">
+      <div class="schema-table-header">
+        <span class="tbl-icon">&#9632;</span> golf_scores
+      </div>
+      <table class="schema-table">
+        <thead>
+          <tr><th>Column</th><th>Type</th><th>Constraints / Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="col-name">id <span class="pk-badge">PK</span></td><td class="col-type">uuid</td><td class="col-constraint">uuid_generate_v4()</td></tr>
+          <tr><td class="col-name">user_id <span class="fk-badge">FK</span></td><td class="col-type">uuid</td><td class="col-constraint">References profiles ON DELETE CASCADE, NOT NULL</td></tr>
+          <tr><td class="col-name">score</td><td class="col-type">integer</td><td class="col-constraint">CHECK (1-45), NOT NULL</td></tr>
+          <tr><td class="col-name">played_at</td><td class="col-type">date</td><td class="col-constraint">NOT NULL</td></tr>
+          <tr><td class="col-name">created_at</td><td class="col-type">timestamptz</td><td class="col-constraint">default now()</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- charities -->
+    <div class="schema-table-wrap">
+      <div class="schema-table-header">
+        <span class="tbl-icon">&#9632;</span> charities
+      </div>
+      <table class="schema-table">
+        <thead>
+          <tr><th>Column</th><th>Type</th><th>Constraints / Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="col-name">id <span class="pk-badge">PK</span></td><td class="col-type">uuid</td><td class="col-constraint">uuid_generate_v4()</td></tr>
+          <tr><td class="col-name">name</td><td class="col-type">text</td><td class="col-constraint">NOT NULL</td></tr>
+          <tr><td class="col-name">slug</td><td class="col-type">text</td><td class="col-constraint">UNIQUE, NOT NULL</td></tr>
+          <tr><td class="col-name">description</td><td class="col-type">text</td><td class="col-constraint">NOT NULL, default ''</td></tr>
+          <tr><td class="col-name">short_description</td><td class="col-type">text</td><td class="col-constraint">NOT NULL, default ''</td></tr>
+          <tr><td class="col-name">image_url</td><td class="col-type">text</td><td class="col-constraint">NOT NULL, default ''</td></tr>
+          <tr><td class="col-name">logo_url</td><td class="col-type">text</td><td class="col-constraint">nullable</td></tr>
+          <tr><td class="col-name">website_url</td><td class="col-type">text</td><td class="col-constraint">nullable</td></tr>
+          <tr><td class="col-name">category</td><td class="col-type">text</td><td class="col-constraint">NOT NULL, default 'general'</td></tr>
+          <tr><td class="col-name">featured</td><td class="col-type">boolean</td><td class="col-constraint">default false</td></tr>
+          <tr><td class="col-name">total_raised</td><td class="col-type">numeric(12,2)</td><td class="col-constraint">default 0</td></tr>
+          <tr><td class="col-name">supporter_count</td><td class="col-type">integer</td><td class="col-constraint">default 0</td></tr>
+          <tr><td class="col-name">created_at</td><td class="col-type">timestamptz</td><td class="col-constraint">default now()</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- charity_events -->
+    <div class="schema-table-wrap">
+      <div class="schema-table-header">
+        <span class="tbl-icon">&#9632;</span> charity_events
+      </div>
+      <table class="schema-table">
+        <thead>
+          <tr><th>Column</th><th>Type</th><th>Constraints / Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="col-name">id <span class="pk-badge">PK</span></td><td class="col-type">uuid</td><td class="col-constraint">uuid_generate_v4()</td></tr>
+          <tr><td class="col-name">charity_id <span class="fk-badge">FK</span></td><td class="col-type">uuid</td><td class="col-constraint">References charities ON DELETE CASCADE, NOT NULL</td></tr>
+          <tr><td class="col-name">title</td><td class="col-type">text</td><td class="col-constraint">NOT NULL</td></tr>
+          <tr><td class="col-name">description</td><td class="col-type">text</td><td class="col-constraint">NOT NULL, default ''</td></tr>
+          <tr><td class="col-name">event_date</td><td class="col-type">timestamptz</td><td class="col-constraint">NOT NULL</td></tr>
+          <tr><td class="col-name">location</td><td class="col-type">text</td><td class="col-constraint">NOT NULL, default ''</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- draws -->
+    <div class="schema-table-wrap">
+      <div class="schema-table-header">
+        <span class="tbl-icon">&#9632;</span> draws
+      </div>
+      <table class="schema-table">
+        <thead>
+          <tr><th>Column</th><th>Type</th><th>Constraints / Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="col-name">id <span class="pk-badge">PK</span></td><td class="col-type">uuid</td><td class="col-constraint">uuid_generate_v4()</td></tr>
+          <tr><td class="col-name">month</td><td class="col-type">integer</td><td class="col-constraint">CHECK (1-12), NOT NULL</td></tr>
+          <tr><td class="col-name">year</td><td class="col-type">integer</td><td class="col-constraint">NOT NULL</td></tr>
+          <tr><td class="col-name">draw_type</td><td class="col-type">text</td><td class="col-constraint">CHECK ('random', 'algorithmic'), default 'random'</td></tr>
+          <tr><td class="col-name">status</td><td class="col-type">text</td><td class="col-constraint">CHECK ('pending','simulated','published'), default 'pending'</td></tr>
+          <tr><td class="col-name">winning_numbers</td><td class="col-type">integer[]</td><td class="col-constraint">default '{}'</td></tr>
+          <tr><td class="col-name">prize_pool_total</td><td class="col-type">numeric(12,2)</td><td class="col-constraint">default 0</td></tr>
+          <tr><td class="col-name">five_match_pool</td><td class="col-type">numeric(12,2)</td><td class="col-constraint">default 0</td></tr>
+          <tr><td class="col-name">four_match_pool</td><td class="col-type">numeric(12,2)</td><td class="col-constraint">default 0</td></tr>
+          <tr><td class="col-name">three_match_pool</td><td class="col-type">numeric(12,2)</td><td class="col-constraint">default 0</td></tr>
+          <tr><td class="col-name">jackpot_rollover</td><td class="col-type">numeric(12,2)</td><td class="col-constraint">default 0</td></tr>
+          <tr><td class="col-name">executed_at</td><td class="col-type">timestamptz</td><td class="col-constraint">nullable</td></tr>
+          <tr><td class="col-name">published_at</td><td class="col-type">timestamptz</td><td class="col-constraint">nullable</td></tr>
+          <tr><td class="col-name">created_at</td><td class="col-type">timestamptz</td><td class="col-constraint">default now()</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- draw_entries -->
+    <div class="schema-table-wrap">
+      <div class="schema-table-header">
+        <span class="tbl-icon">&#9632;</span> draw_entries
+        <span style="margin-left:auto; font-size:0.72rem; font-weight:400; opacity:0.7;">snapshot of user scores at draw time</span>
+      </div>
+      <table class="schema-table">
+        <thead>
+          <tr><th>Column</th><th>Type</th><th>Constraints / Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="col-name">id <span class="pk-badge">PK</span></td><td class="col-type">uuid</td><td class="col-constraint">uuid_generate_v4()</td></tr>
+          <tr><td class="col-name">draw_id <span class="fk-badge">FK</span></td><td class="col-type">uuid</td><td class="col-constraint">References draws ON DELETE CASCADE, NOT NULL</td></tr>
+          <tr><td class="col-name">user_id <span class="fk-badge">FK</span></td><td class="col-type">uuid</td><td class="col-constraint">References profiles ON DELETE CASCADE, NOT NULL</td></tr>
+          <tr><td class="col-name">scores</td><td class="col-type">integer[]</td><td class="col-constraint">NOT NULL</td></tr>
+          <tr><td class="col-name">match_count</td><td class="col-type">integer</td><td class="col-constraint">default 0</td></tr>
+          <tr><td class="col-name">prize_amount</td><td class="col-type">numeric(12,2)</td><td class="col-constraint">default 0</td></tr>
+          <tr><td class="col-name">created_at</td><td class="col-type">timestamptz</td><td class="col-constraint">default now()</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- winners -->
+    <div class="schema-table-wrap">
+      <div class="schema-table-header">
+        <span class="tbl-icon">&#9632;</span> winners
+      </div>
+      <table class="schema-table">
+        <thead>
+          <tr><th>Column</th><th>Type</th><th>Constraints / Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="col-name">id <span class="pk-badge">PK</span></td><td class="col-type">uuid</td><td class="col-constraint">uuid_generate_v4()</td></tr>
+          <tr><td class="col-name">draw_id <span class="fk-badge">FK</span></td><td class="col-type">uuid</td><td class="col-constraint">References draws ON DELETE CASCADE, NOT NULL</td></tr>
+          <tr><td class="col-name">user_id <span class="fk-badge">FK</span></td><td class="col-type">uuid</td><td class="col-constraint">References profiles ON DELETE CASCADE, NOT NULL</td></tr>
+          <tr><td class="col-name">match_type</td><td class="col-type">integer</td><td class="col-constraint">CHECK (3, 4, 5), NOT NULL</td></tr>
+          <tr><td class="col-name">prize_amount</td><td class="col-type">numeric(12,2)</td><td class="col-constraint">default 0</td></tr>
+          <tr><td class="col-name">verification_status</td><td class="col-type">text</td><td class="col-constraint">CHECK ('pending','submitted','approved','rejected'), default 'pending'</td></tr>
+          <tr><td class="col-name">proof_image_url</td><td class="col-type">text</td><td class="col-constraint">nullable</td></tr>
+          <tr><td class="col-name">payment_status</td><td class="col-type">text</td><td class="col-constraint">CHECK ('pending','paid'), default 'pending'</td></tr>
+          <tr><td class="col-name">created_at</td><td class="col-type">timestamptz</td><td class="col-constraint">default now()</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- charity_contributions -->
+    <div class="schema-table-wrap">
+      <div class="schema-table-header">
+        <span class="tbl-icon">&#9632;</span> charity_contributions
+        <span style="margin-left:auto; font-size:0.72rem; font-weight:400; opacity:0.7;">ledger of all contributions</span>
+      </div>
+      <table class="schema-table">
+        <thead>
+          <tr><th>Column</th><th>Type</th><th>Constraints / Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="col-name">id <span class="pk-badge">PK</span></td><td class="col-type">uuid</td><td class="col-constraint">uuid_generate_v4()</td></tr>
+          <tr><td class="col-name">user_id <span class="fk-badge">FK</span></td><td class="col-type">uuid</td><td class="col-constraint">References profiles ON DELETE CASCADE, NOT NULL</td></tr>
+          <tr><td class="col-name">charity_id <span class="fk-badge">FK</span></td><td class="col-type">uuid</td><td class="col-constraint">References charities ON DELETE CASCADE, NOT NULL</td></tr>
+          <tr><td class="col-name">amount</td><td class="col-type">numeric(12,2)</td><td class="col-constraint">NOT NULL</td></tr>
+          <tr><td class="col-name">source</td><td class="col-type">text</td><td class="col-constraint">CHECK ('subscription','donation'), default 'subscription'</td></tr>
+          <tr><td class="col-name">created_at</td><td class="col-type">timestamptz</td><td class="col-constraint">default now()</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ER Relationships -->
+    <h3 id="er-relationships">Entity Relationships</h3>
+    <div class="er-diagram">
+      <div class="er-grid">
+        <div class="er-entity">
+          <div class="er-entity-name">auth.users</div>
+          <div class="er-entity-note">Supabase managed</div>
+        </div>
+        <div class="er-entity">
+          <div class="er-entity-name">profiles</div>
+          <div class="er-entity-note">1:1 with auth.users</div>
+        </div>
+        <div class="er-entity">
+          <div class="er-entity-name">golf_scores</div>
+          <div class="er-entity-note">Max 5 per user</div>
+        </div>
+        <div class="er-entity">
+          <div class="er-entity-name">charities</div>
+          <div class="er-entity-note">Public browsable</div>
+        </div>
+        <div class="er-entity">
+          <div class="er-entity-name">charity_events</div>
+          <div class="er-entity-note">Per charity</div>
+        </div>
+        <div class="er-entity">
+          <div class="er-entity-name">draws</div>
+          <div class="er-entity-note">Monthly, unique(month,year)</div>
+        </div>
+        <div class="er-entity">
+          <div class="er-entity-name">draw_entries</div>
+          <div class="er-entity-note">Score snapshot</div>
+        </div>
+        <div class="er-entity">
+          <div class="er-entity-name">winners</div>
+          <div class="er-entity-note">3/4/5 match</div>
+        </div>
+      </div>
+
+      <div style="text-align:center; margin:16px 0 4px; font-size:0.72rem; font-weight:600; color:var(--slate-500); text-transform:uppercase; letter-spacing:0.08em;">Relationships (one-to-many unless noted)</div>
+
+      <div class="er-relations">
+        <div class="er-rel">
+          <code>auth.users</code>
+          <span class="er-rel-arrow">1 &#8594; 1</span>
+          <code>profiles</code>
+          <span class="rel-type">CASCADE delete, auto-created via trigger</span>
+        </div>
+        <div class="er-rel">
+          <code>profiles</code>
+          <span class="er-rel-arrow">1 &#8594; N</span>
+          <code>golf_scores</code>
+          <span class="rel-type">user_id FK, CASCADE delete</span>
+        </div>
+        <div class="er-rel">
+          <code>profiles</code>
+          <span class="er-rel-arrow">N &#8594; 1</span>
+          <code>charities</code>
+          <span class="rel-type">selected_charity_id FK, SET NULL on delete</span>
+        </div>
+        <div class="er-rel">
+          <code>charities</code>
+          <span class="er-rel-arrow">1 &#8594; N</span>
+          <code>charity_events</code>
+          <span class="rel-type">charity_id FK, CASCADE delete</span>
+        </div>
+        <div class="er-rel">
+          <code>draws</code>
+          <span class="er-rel-arrow">1 &#8594; N</span>
+          <code>draw_entries</code>
+          <span class="rel-type">draw_id FK, CASCADE delete, unique(draw_id, user_id)</span>
+        </div>
+        <div class="er-rel">
+          <code>profiles</code>
+          <span class="er-rel-arrow">1 &#8594; N</span>
+          <code>draw_entries</code>
+          <span class="rel-type">user_id FK, CASCADE delete</span>
+        </div>
+        <div class="er-rel">
+          <code>draws</code>
+          <span class="er-rel-arrow">1 &#8594; N</span>
+          <code>winners</code>
+          <span class="rel-type">draw_id FK, CASCADE delete, unique(draw_id, user_id)</span>
+        </div>
+        <div class="er-rel">
+          <code>profiles</code>
+          <span class="er-rel-arrow">1 &#8594; N</span>
+          <code>winners</code>
+          <span class="rel-type">user_id FK, CASCADE delete</span>
+        </div>
+        <div class="er-rel">
+          <code>profiles</code>
+          <span class="er-rel-arrow">1 &#8594; N</span>
+          <code>charity_contributions</code>
+          <span class="rel-type">user_id FK, CASCADE delete</span>
+        </div>
+        <div class="er-rel">
+          <code>charities</code>
+          <span class="er-rel-arrow">1 &#8594; N</span>
+          <code>charity_contributions</code>
+          <span class="rel-type">charity_id FK, CASCADE delete</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       6. API ROUTES
+       ============================================================ -->
+  <section id="api">
+    <h2>
+      <span class="section-num">6</span>
+      API Routes
+    </h2>
+    <p class="section-lead">
+      Seven API endpoints built as Next.js Route Handlers, with server-side authentication
+      checks, input validation, and admin role verification where required.
+    </p>
+
+    <!-- GET /api/scores -->
+    <div class="api-endpoint">
+      <div class="api-header">
+        <span class="method-badge method-get">GET</span>
+        <span class="api-path">/api/scores</span>
+        <span class="api-auth-badge badge-green">Auth Required</span>
+      </div>
+      <div class="api-body">
+        <p>Fetch the authenticated user's latest 5 golf scores, ordered by <code>played_at</code> descending.</p>
+        <h5>Response</h5>
+<pre><code>{
+  "scores": [
+    { "id": "uuid", "user_id": "uuid", "score": 32, "played_at": "2026-03-15", "created_at": "..." }
+  ]
+}</code></pre>
+        <h5>Key Behaviour</h5>
+        <p class="text-sm text-muted mb-0">Returns only the authenticated user's scores (RLS enforced). Maximum 5 results via <code>.limit(5)</code>.</p>
+      </div>
+    </div>
+
+    <!-- POST /api/scores -->
+    <div class="api-endpoint">
+      <div class="api-header">
+        <span class="method-badge method-post">POST</span>
+        <span class="api-path">/api/scores</span>
+        <span class="api-auth-badge badge-green">Auth Required</span>
+      </div>
+      <div class="api-body">
+        <p>Add a new Stableford score for the authenticated user. Automatically prunes to keep only the latest 5 scores.</p>
+        <h5>Request Body</h5>
+<pre><code>{
+  "score": 28,           // integer, 1-45
+  "played_at": "2026-03-15"  // ISO date, cannot be in the future
+}</code></pre>
+        <h5>Validation Rules</h5>
+        <ul style="font-size:0.85rem; color:var(--slate-600); padding-left:20px;">
+          <li>Score must be an integer between 1 and 45 (Stableford format)</li>
+          <li><code>played_at</code> is required and must be a valid date, not in the future</li>
+          <li>Returns <code>403</code> if this month's draw has already been published (scores locked)</li>
+        </ul>
+        <h5>Response (201)</h5>
+<pre><code>{ "score": { "id": "uuid", "user_id": "uuid", "score": 28, "played_at": "2026-03-15" } }</code></pre>
+        <h5>After Insert</h5>
+        <p class="text-sm text-muted mb-0">Queries all user scores, deletes any beyond the 5 most recent by <code>played_at</code>.</p>
+      </div>
+    </div>
+
+    <!-- GET /api/draws -->
+    <div class="api-endpoint">
+      <div class="api-header">
+        <span class="method-badge method-get">GET</span>
+        <span class="api-path">/api/draws</span>
+        <span class="api-auth-badge badge-blue">Public</span>
+      </div>
+      <div class="api-body">
+        <p>Fetch published draws with pagination. Only draws with <code>status = 'published'</code> are returned.</p>
+        <h5>Query Parameters</h5>
+        <table class="env-table">
+          <tr><td class="var-name">page</td><td>Page number (default 1)</td></tr>
+          <tr><td class="var-name">limit</td><td>Results per page (default 10, max 50)</td></tr>
+        </table>
+        <h5>Response</h5>
+<pre><code>{
+  "draws": [...],
+  "pagination": { "page": 1, "limit": 10, "total": 24, "totalPages": 3 }
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- POST /api/draws -->
+    <div class="api-endpoint">
+      <div class="api-header">
+        <span class="method-badge method-post">POST</span>
+        <span class="api-path">/api/draws</span>
+        <span class="api-auth-badge badge-gold">Admin Only</span>
+      </div>
+      <div class="api-body">
+        <p>Create a new monthly draw. Calculates prize pool from active subscriber count and carries over any previous jackpot rollover.</p>
+        <h5>Request Body</h5>
+<pre><code>{
+  "month": 3,             // 1-12
+  "year": 2026,
+  "draw_type": "random"   // "random" or "algorithmic"
+}</code></pre>
+        <h5>Validation Rules</h5>
+        <ul style="font-size:0.85rem; color:var(--slate-600); padding-left:20px;">
+          <li>Admin role verified server-side via profile lookup</li>
+          <li>Returns <code>409</code> if a draw already exists for this month/year</li>
+          <li>Prize pool = active subscribers x &pound;9.99 x 50%</li>
+        </ul>
+        <h5>Response (201)</h5>
+<pre><code>{ "draw": { "id": "uuid", "status": "pending", "winning_numbers": [], ... } }</code></pre>
+      </div>
+    </div>
+
+    <!-- POST /api/draws/execute -->
+    <div class="api-endpoint">
+      <div class="api-header">
+        <span class="method-badge method-post">POST</span>
+        <span class="api-path">/api/draws/execute</span>
+        <span class="api-auth-badge badge-gold">Admin Only</span>
+      </div>
+      <div class="api-body">
+        <p>Execute (simulate) a draw or publish it. Generates 5 winning numbers, matches against all active subscribers' scores, calculates prizes, and identifies winners.</p>
+        <h5>Request Body</h5>
+<pre><code>{
+  "draw_id": "uuid",
+  "publish": false    // true to publish immediately, false to simulate (preview)
+}</code></pre>
+        <h5>Key Behaviour</h5>
+        <ul style="font-size:0.85rem; color:var(--slate-600); padding-left:20px;">
+          <li>Published draws cannot be re-executed</li>
+          <li>Re-simulating cleans up previous entries and winners</li>
+          <li>Winning numbers generated via <code>crypto.randomInt</code> (cryptographically secure)</li>
+          <li>Algorithmic mode: weighted by inverse score frequency across all users</li>
+          <li>Only subscribers with exactly 5 scores are entered</li>
+          <li>Prizes split equally among winners in each tier</li>
+          <li>If no 5-match winner, the jackpot pool rolls over</li>
+        </ul>
+        <h5>Response</h5>
+<pre><code>{
+  "draw": { ... },
+  "summary": {
+    "winning_numbers": [7, 15, 23, 34, 41],
+    "total_entries": 150,
+    "winners_by_tier": { "five_match": 0, "four_match": 3, "three_match": 12 },
+    "jackpot_rollover": 199.80,
+    "status": "simulated"
+  }
+}</code></pre>
+      </div>
+    </div>
+
+    <!-- POST /api/stripe/checkout -->
+    <div class="api-endpoint">
+      <div class="api-header">
+        <span class="method-badge method-post">POST</span>
+        <span class="api-path">/api/stripe/checkout</span>
+        <span class="api-auth-badge badge-green">Auth Required</span>
+      </div>
+      <div class="api-body">
+        <p>Create a Stripe Checkout session for subscription payment. Returns a redirect URL to the Stripe-hosted checkout page.</p>
+        <h5>Request Body</h5>
+<pre><code>{ "plan": "monthly" }   // "monthly" (&#163;9.99) or "yearly" (&#163;89.99)</code></pre>
+        <h5>Key Behaviour</h5>
+        <ul style="font-size:0.85rem; color:var(--slate-600); padding-left:20px;">
+          <li>Gets or creates a Stripe Customer for the user</li>
+          <li>Uses <code>NEXT_PUBLIC_APP_URL</code> for redirect URLs (never trusts Origin header)</li>
+          <li>Embeds <code>supabase_user_id</code> in session and subscription metadata</li>
+        </ul>
+        <h5>Response</h5>
+<pre><code>{ "url": "https://checkout.stripe.com/c/pay/cs_live_..." }</code></pre>
+      </div>
+    </div>
+
+    <!-- POST /api/stripe/webhook -->
+    <div class="api-endpoint">
+      <div class="api-header">
+        <span class="method-badge method-post">POST</span>
+        <span class="api-path">/api/stripe/webhook</span>
+        <span class="api-auth-badge badge-purple">Stripe Webhook</span>
+      </div>
+      <div class="api-body">
+        <p>Handles incoming Stripe webhook events. Uses service client (bypasses RLS) for database updates.</p>
+        <h5>Handled Events</h5>
+        <table class="env-table">
+          <thead>
+            <tr><th>Event</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="var-name">checkout.session.completed</td><td>Set <code>subscription_status</code> to 'active', store Stripe IDs</td></tr>
+            <tr><td class="var-name">customer.subscription.updated</td><td>Sync status &amp; plan, update <code>subscription_end_date</code></td></tr>
+            <tr><td class="var-name">customer.subscription.deleted</td><td>Set status to 'cancelled', clear subscription ID</td></tr>
+          </tbody>
+        </table>
+        <h5>Security</h5>
+        <p class="text-sm text-muted mb-0">Verifies <code>stripe-signature</code> header against <code>STRIPE_WEBHOOK_SECRET</code> using <code>stripe.webhooks.constructEvent</code>. Returns 400 if verification fails.</p>
+      </div>
+    </div>
+
+    <!-- GET/POST /api/charities -->
+    <div class="api-endpoint">
+      <div class="api-header">
+        <span class="method-badge method-get">GET</span>
+        <span class="method-badge method-post">POST</span>
+        <span class="api-path">/api/charities</span>
+        <span class="api-auth-badge badge-blue">GET: Public</span>
+        <span class="api-auth-badge badge-gold">POST: Admin</span>
+      </div>
+      <div class="api-body">
+        <h5>GET -- Fetch Charities</h5>
+        <p class="text-sm">Search and filter charities with pagination. Supports text search (name, description) and category filter.</p>
+        <table class="env-table">
+          <thead><tr><th>Query Param</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td class="var-name">q</td><td>Text search (sanitized for PostgREST injection prevention)</td></tr>
+            <tr><td class="var-name">category</td><td>Filter by category (youth, environment, veterans, health, workers, general)</td></tr>
+            <tr><td class="var-name">page</td><td>Page number (default 1)</td></tr>
+            <tr><td class="var-name">limit</td><td>Per page (default 20, max 50)</td></tr>
+          </tbody>
+        </table>
+        <hr class="divider">
+        <h5>POST -- Create Charity (Admin Only)</h5>
+<pre><code>{
+  "name": "Golf for Good Foundation",
+  "slug": "golf-for-good",
+  "description": "Full description...",
+  "short_description": "Short summary...",
+  "category": "youth",
+  "image_url": "/charities/golf-for-good.jpg",
+  "featured": true
+}</code></pre>
+        <p class="text-sm text-muted mb-0">Required: <code>name</code>, <code>slug</code>, <code>description</code>, <code>short_description</code>, <code>category</code>. Returns 409 if slug already exists.</p>
+      </div>
+    </div>
+
+    <!-- POST /api/winners/verify -->
+    <div class="api-endpoint">
+      <div class="api-header">
+        <span class="method-badge method-post">POST</span>
+        <span class="api-path">/api/winners/verify</span>
+        <span class="api-auth-badge badge-green">Auth Required</span>
+      </div>
+      <div class="api-body">
+        <p>Submit proof of winning for verification. Only the winning user can submit proof for their own record.</p>
+        <h5>Request Body</h5>
+<pre><code>{
+  "winner_id": "uuid",
+  "proof_image_url": "https://example.com/proof.png"
+}</code></pre>
+        <h5>Validation Rules</h5>
+        <ul style="font-size:0.85rem; color:var(--slate-600); padding-left:20px;">
+          <li><code>proof_image_url</code> must be a valid HTTP or HTTPS URL (protocol validated)</li>
+          <li>User must own the winner record (<code>user_id</code> check)</li>
+          <li>Verification status must be 'pending' (cannot re-submit)</li>
+          <li>Updates status to 'submitted' upon success</li>
+        </ul>
+        <h5>Response</h5>
+<pre><code>{ "winner": { "id": "uuid", "verification_status": "submitted", "proof_image_url": "..." } }</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       7. SECURITY MEASURES
+       ============================================================ -->
+  <section id="security">
+    <h2>
+      <span class="section-num">7</span>
+      Security Measures
+    </h2>
+    <p class="section-lead">
+      Defence-in-depth security across authentication, authorization, data integrity,
+      payment processing, and input handling.
+    </p>
+
+    <div class="security-grid">
+      <div class="security-item">
+        <div class="sec-title">&#128274; Row Level Security (RLS)</div>
+        <div class="sec-desc">Enabled on all 8 tables. Users can only read/write their own data. Admins have broader access via dedicated policies. Public read allowed on charities, charity_events, and published draws.</div>
+      </div>
+
+      <div class="security-item">
+        <div class="sec-title">&#128737; Server-side Admin Verification</div>
+        <div class="sec-desc">Admin endpoints verify the user's <code>role</code> field by querying the profiles table server-side. No client-side role claims are trusted.</div>
+      </div>
+
+      <div class="security-item">
+        <div class="sec-title">&#127922; Crypto-Secure Random</div>
+        <div class="sec-desc">Draw winning numbers generated using Node.js <code>crypto.randomInt()</code>, providing cryptographically secure randomness instead of <code>Math.random()</code>.</div>
+      </div>
+
+      <div class="security-item">
+        <div class="sec-title">&#128274; Score Locking</div>
+        <div class="sec-desc">Once a monthly draw is published, score entry returns <code>403 Forbidden</code>. Checked by querying for published draws matching the current month/year.</div>
+      </div>
+
+      <div class="security-item">
+        <div class="sec-title">&#128220; Input Validation</div>
+        <div class="sec-desc">Integer score validation (1-45), date format and future date checks, URL protocol validation (HTTP/HTTPS only), slug uniqueness, and month/year range checks.</div>
+      </div>
+
+      <div class="security-item">
+        <div class="sec-title">&#128179; Stripe Webhook Signatures</div>
+        <div class="sec-desc">Webhook endpoint verifies the <code>stripe-signature</code> header using <code>STRIPE_WEBHOOK_SECRET</code> via <code>stripe.webhooks.constructEvent</code>. Rejects requests with invalid signatures.</div>
+      </div>
+
+      <div class="security-item">
+        <div class="sec-title">&#128165; PostgREST Injection Prevention</div>
+        <div class="sec-desc">Charity search queries are sanitized by stripping special characters <code>[%_,.()"'\]</code> before being used in PostgREST <code>ilike</code> filters.</div>
+      </div>
+
+      <div class="security-item">
+        <div class="sec-title">&#127760; No Origin Header Trust</div>
+        <div class="sec-desc">Stripe checkout redirect URLs are built from <code>NEXT_PUBLIC_APP_URL</code> environment variable, never from the request's Origin header. Prevents open redirect attacks.</div>
+      </div>
+
+      <div class="security-item">
+        <div class="sec-title">&#128232; Error Message Sanitization</div>
+        <div class="sec-desc">API error responses return generic messages like "Failed to save score" or "Internal server error". Database errors are logged server-side but never exposed to the client.</div>
+      </div>
+
+      <div class="security-item">
+        <div class="sec-title">&#128272; Middleware Auth Guard</div>
+        <div class="sec-desc">Next.js middleware runs on every non-static route, refreshing the Supabase auth session. Configured via a URL pattern matcher that excludes static assets.</div>
+      </div>
+
+      <div class="security-item">
+        <div class="sec-title">&#128100; Ownership Verification</div>
+        <div class="sec-desc">Winner proof submission verifies <code>winner.user_id === user.id</code> to prevent users from submitting proof for other users' winnings.</div>
+      </div>
+
+      <div class="security-item">
+        <div class="sec-title">&#128218; Service Client Isolation</div>
+        <div class="sec-desc">Stripe webhook handler uses a service client (bypasses RLS) for admin-level DB access, separate from the standard user-scoped Supabase client.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       8. PAGE MAP / ROUTE STRUCTURE
+       ============================================================ -->
+  <section id="routes">
+    <h2>
+      <span class="section-num">8</span>
+      Page Map / Route Structure
+    </h2>
+    <p class="section-lead">
+      25 routes organised into public pages, authenticated user dashboard, admin panel,
+      authentication flows, and API endpoints.
+    </p>
+
+    <div class="route-tree">
+<span class="rt-folder">src/app/</span>
+<span class="rt-page">  page.tsx</span>                          <span class="rt-desc">  # / -- Landing page</span>
+<span class="rt-page">  layout.tsx</span>                        <span class="rt-desc">  # Root layout (providers, global styles)</span>
+
+<span class="rt-folder">  auth/</span>
+<span class="rt-page">    login/page.tsx</span>                  <span class="rt-desc">  # /auth/login -- Sign in form</span>
+<span class="rt-page">    signup/page.tsx</span>                 <span class="rt-desc">  # /auth/signup -- Registration form</span>
+<span class="rt-api">    callback/route.ts</span>               <span class="rt-desc">  # /auth/callback -- OAuth/magic link handler</span>
+
+<span class="rt-folder">  charities/</span>
+<span class="rt-page">    page.tsx</span>                        <span class="rt-desc">  # /charities -- Browse all charities</span>
+<span class="rt-param">    [slug]/page.tsx</span>                <span class="rt-desc">  # /charities/:slug -- Charity detail page</span>
+
+<span class="rt-folder">  dashboard/</span>
+<span class="rt-page">    layout.tsx</span>                      <span class="rt-desc">  # Dashboard layout (sidebar nav)</span>
+<span class="rt-page">    page.tsx</span>                        <span class="rt-desc">  # /dashboard -- Overview &amp; stats</span>
+<span class="rt-page">    scores/page.tsx</span>                 <span class="rt-desc">  # /dashboard/scores -- Enter &amp; view scores</span>
+<span class="rt-page">    draws/page.tsx</span>                  <span class="rt-desc">  # /dashboard/draws -- View draw results</span>
+<span class="rt-page">    charity/page.tsx</span>                <span class="rt-desc">  # /dashboard/charity -- Pick &amp; manage charity</span>
+<span class="rt-page">    settings/page.tsx</span>               <span class="rt-desc">  # /dashboard/settings -- Account &amp; subscription</span>
+
+<span class="rt-folder">  admin/</span>
+<span class="rt-page">    layout.tsx</span>                      <span class="rt-desc">  # Admin layout (role guard)</span>
+<span class="rt-page">    page.tsx</span>                        <span class="rt-desc">  # /admin -- Admin overview</span>
+<span class="rt-page">    users/page.tsx</span>                  <span class="rt-desc">  # /admin/users -- Manage all users</span>
+<span class="rt-page">    draws/page.tsx</span>                  <span class="rt-desc">  # /admin/draws -- Create &amp; run draws</span>
+<span class="rt-page">    charities/page.tsx</span>              <span class="rt-desc">  # /admin/charities -- Manage charities</span>
+<span class="rt-page">    winners/page.tsx</span>                <span class="rt-desc">  # /admin/winners -- Verify &amp; pay winners</span>
+<span class="rt-page">    analytics/page.tsx</span>              <span class="rt-desc">  # /admin/analytics -- Platform analytics</span>
+
+<span class="rt-folder">  api/</span>
+<span class="rt-api">    scores/route.ts</span>                 <span class="rt-desc">  # GET + POST /api/scores</span>
+<span class="rt-api">    draws/route.ts</span>                  <span class="rt-desc">  # GET + POST /api/draws</span>
+<span class="rt-api">    draws/execute/route.ts</span>          <span class="rt-desc">  # POST /api/draws/execute</span>
+<span class="rt-api">    stripe/checkout/route.ts</span>        <span class="rt-desc">  # POST /api/stripe/checkout</span>
+<span class="rt-api">    stripe/webhook/route.ts</span>         <span class="rt-desc">  # POST /api/stripe/webhook</span>
+<span class="rt-api">    charities/route.ts</span>              <span class="rt-desc">  # GET + POST /api/charities</span>
+<span class="rt-api">    winners/verify/route.ts</span>         <span class="rt-desc">  # POST /api/winners/verify</span>
+    </div>
+
+    <div class="card-grid" style="margin-top:20px;">
+      <div class="card">
+        <div class="card-title"><span style="color:var(--emerald);">&#9679;</span> Pages (TSX)</div>
+        <p class="text-sm text-muted mb-0">18 page/layout components across public, dashboard, and admin routes. Server-rendered by default with client component islands for interactivity.</p>
+      </div>
+      <div class="card">
+        <div class="card-title"><span style="color:#93c5fd;">&#9679;</span> API Routes (TS)</div>
+        <p class="text-sm text-muted mb-0">7 route handler files providing 10 total endpoints (GET + POST combinations). All use server-side Supabase clients with proper auth checks.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       9. KEY BUSINESS RULES
+       ============================================================ -->
+  <section id="business-rules">
+    <h2>
+      <span class="section-num">9</span>
+      Key Business Rules
+    </h2>
+    <p class="section-lead">
+      Core domain rules that govern scoring, draws, prizes, and charitable giving.
+    </p>
+
+    <h3>Scoring Rules</h3>
+    <ul class="rules-list">
+      <li>
+        <span class="rule-icon">S</span>
+        <div><strong>Stableford Range: 1-45</strong><br><span class="text-sm text-muted">Scores must be integers within the Stableford scoring system range. Enforced at both API level and database level (CHECK constraint).</span></div>
+      </li>
+      <li>
+        <span class="rule-icon">5</span>
+        <div><strong>Maximum 5 Scores per User (Rolling)</strong><br><span class="text-sm text-muted">Users keep at most 5 scores. When a new score is added and the count exceeds 5, the oldest scores (by <code>played_at</code>) are pruned automatically.</span></div>
+      </li>
+      <li>
+        <span class="rule-icon">&#128274;</span>
+        <div><strong>Score Locking After Draw Publication</strong><br><span class="text-sm text-muted">Once a monthly draw is published, no scores can be added or modified for that month. The API checks for published draws matching the current month/year before allowing inserts.</span></div>
+      </li>
+      <li>
+        <span class="rule-icon">&#128197;</span>
+        <div><strong>No Future Dates</strong><br><span class="text-sm text-muted">The <code>played_at</code> date must not be in the future. Validated by comparing against <code>new Date()</code> at insert time.</span></div>
+      </li>
+    </ul>
+
+    <h3>Draw Rules</h3>
+    <ul class="rules-list">
+      <li>
+        <span class="rule-icon">&#127922;</span>
+        <div><strong>5 Winning Numbers from 1-45</strong><br><span class="text-sm text-muted">Each draw generates exactly 5 unique winning numbers from the range 1-45, returned sorted in ascending order.</span></div>
+      </li>
+      <li>
+        <span class="rule-icon">&#127919;</span>
+        <div><strong>Match Types: 3, 4, or 5</strong><br><span class="text-sm text-muted">Winners are determined by how many of their 5 scores match the 5 winning numbers. Only users with matches of 3 or higher receive prizes.</span></div>
+      </li>
+      <li>
+        <span class="rule-icon">&#128176;</span>
+        <div><strong>Jackpot Rollover</strong><br><span class="text-sm text-muted">If no user matches all 5 numbers, the entire 5-match pool (40% + any prior rollover) carries forward to the next month's draw.</span></div>
+      </li>
+      <li>
+        <span class="rule-icon">&#128256;</span>
+        <div><strong>Two Draw Modes</strong><br><span class="text-sm text-muted"><strong>Random</strong>: Pure cryptographic randomness via <code>crypto.randomInt</code>. <strong>Algorithmic</strong>: Weighted by inverse score frequency -- less commonly entered scores have a higher probability of being drawn.</span></div>
+      </li>
+      <li>
+        <span class="rule-icon">1</span>
+        <div><strong>One Draw per Month</strong><br><span class="text-sm text-muted">Enforced by a UNIQUE constraint on <code>(month, year)</code> in the draws table. API returns 409 if duplicate.</span></div>
+      </li>
+      <li>
+        <span class="rule-icon">5</span>
+        <div><strong>5 Scores Required to Enter</strong><br><span class="text-sm text-muted">Only active subscribers with exactly 5 scores are included as draw entries. Users with fewer scores are skipped during execution.</span></div>
+      </li>
+    </ul>
+
+    <h3>Subscription &amp; Charity Rules</h3>
+    <ul class="rules-list">
+      <li>
+        <span class="rule-icon">&#163;</span>
+        <div><strong>Pricing: &pound;9.99/month or &pound;89.99/year (25% savings)</strong><br><span class="text-sm text-muted">Two subscription tiers managed via Stripe. Yearly plan offers a 25% discount over monthly billing.</span></div>
+      </li>
+      <li>
+        <span class="rule-icon">50</span>
+        <div><strong>50% of Subscription to Prize Pool</strong><br><span class="text-sm text-muted">Half of each subscription payment feeds the monthly prize pool, calculated as: active subscribers x &pound;9.99 x 0.50.</span></div>
+      </li>
+      <li>
+        <span class="rule-icon">10</span>
+        <div><strong>Minimum 10% Charity Contribution</strong><br><span class="text-sm text-muted">Users can allocate 10-100% of their subscription's charity portion to their chosen charity. Enforced by CHECK constraint on <code>charity_percentage</code>.</span></div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ============================================================
+       10. SETUP & DEPLOYMENT
+       ============================================================ -->
+  <section id="setup">
+    <h2>
+      <span class="section-num">10</span>
+      Setup &amp; Deployment Guide
+    </h2>
+    <p class="section-lead">
+      Get the platform running locally in minutes, then deploy to Vercel for production.
+    </p>
+
+    <ol class="setup-steps">
+      <li>
+        <strong>Clone Repository &amp; Install Dependencies</strong>
+        <span>
+<pre style="margin:8px 0 0;"><code>git clone https://github.com/your-org/golf-charity-platform.git
+cd golf-charity-platform
+npm install</code></pre>
+        </span>
+      </li>
+      <li>
+        <strong>Create Supabase Project &amp; Run Schema</strong>
+        <span>
+          Create a new project at <code>app.supabase.com</code>. Navigate to the SQL Editor and paste the contents of <code>supabase/schema.sql</code>. Execute to create all tables, RLS policies, triggers, and seed data.
+        </span>
+      </li>
+      <li>
+        <strong>Create Stripe Products</strong>
+        <span>
+          In the Stripe Dashboard, create two recurring products:
+        </span>
+        <table class="env-table" style="margin-top:8px;">
+          <tr><td><strong>Monthly Plan</strong></td><td>&pound;9.99/month recurring</td><td>Copy the Price ID</td></tr>
+          <tr><td><strong>Yearly Plan</strong></td><td>&pound;89.99/year recurring</td><td>Copy the Price ID</td></tr>
+        </table>
+        <span class="text-sm text-muted" style="display:block; margin-top:8px;">Set up a webhook endpoint pointing to <code>https://your-domain/api/stripe/webhook</code> listening for: <code>checkout.session.completed</code>, <code>customer.subscription.updated</code>, <code>customer.subscription.deleted</code>.</span>
+      </li>
+      <li>
+        <strong>Configure Environment Variables</strong>
+        <span>Create <code>.env.local</code> in the project root:</span>
+<pre style="margin:8px 0 0;"><code># Supabase
+NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+SUPABASE_SERVICE_ROLE_KEY=eyJ...
+
+# Stripe
+STRIPE_SECRET_KEY=sk_live_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_...
+NEXT_PUBLIC_STRIPE_MONTHLY_PRICE_ID=price_...
+NEXT_PUBLIC_STRIPE_YEARLY_PRICE_ID=price_...
+
+# App
+NEXT_PUBLIC_APP_URL=http://localhost:3000</code></pre>
+      </li>
+      <li>
+        <strong>Start Development Server</strong>
+        <span>
+<pre style="margin:8px 0 0;"><code>npm run dev</code></pre>
+          Open <code>http://localhost:3000</code>. Sign up, then manually set <code>role = 'admin'</code> in the profiles table via Supabase to access the admin panel.
+        </span>
+      </li>
+      <li>
+        <strong>Deploy to Vercel</strong>
+        <span>
+          Connect your repository to Vercel. Add all environment variables from <code>.env.local</code> to the Vercel project settings. Update <code>NEXT_PUBLIC_APP_URL</code> to your production domain. Update Stripe webhook endpoint to the production URL.
+        </span>
+      </li>
+    </ol>
+
+    <h3>Environment Variables Reference</h3>
+    <table class="env-table">
+      <thead>
+        <tr><th>Variable</th><th>Required</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="var-name">NEXT_PUBLIC_SUPABASE_URL</td><td>Yes</td><td>Supabase project URL</td></tr>
+        <tr><td class="var-name">NEXT_PUBLIC_SUPABASE_ANON_KEY</td><td>Yes</td><td>Supabase anonymous/public key</td></tr>
+        <tr><td class="var-name">SUPABASE_SERVICE_ROLE_KEY</td><td>Yes</td><td>Supabase service role key (server-only, bypasses RLS)</td></tr>
+        <tr><td class="var-name">STRIPE_SECRET_KEY</td><td>Yes</td><td>Stripe secret API key</td></tr>
+        <tr><td class="var-name">STRIPE_WEBHOOK_SECRET</td><td>Yes</td><td>Stripe webhook signing secret</td></tr>
+        <tr><td class="var-name">NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY</td><td>Yes</td><td>Stripe publishable key (client-safe)</td></tr>
+        <tr><td class="var-name">NEXT_PUBLIC_STRIPE_MONTHLY_PRICE_ID</td><td>Yes</td><td>Stripe Price ID for monthly plan</td></tr>
+        <tr><td class="var-name">NEXT_PUBLIC_STRIPE_YEARLY_PRICE_ID</td><td>Yes</td><td>Stripe Price ID for yearly plan</td></tr>
+        <tr><td class="var-name">NEXT_PUBLIC_APP_URL</td><td>Yes</td><td>Application base URL (for Stripe redirects)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer class="doc-footer">
+    <p>
+      <strong>GolfGives Platform Documentation</strong>
+    </p>
+    <p>
+      Built with Next.js 14 &middot; Supabase &middot; Stripe &middot; Tailwind CSS &middot; Framer Motion
+    </p>
+    <p style="margin-top:8px;">
+      Generated on 30 March 2026 &middot; DigitalHeroes Internship Assessment
+    </p>
+  </footer>
+
+</div><!-- .main-content -->
+
+</body>
+</html>
